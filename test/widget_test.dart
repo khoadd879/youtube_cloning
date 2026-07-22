@@ -22,6 +22,12 @@ void main() {
     );
     await tester.pump();
 
+    await tester.tap(find.byIcon(Icons.explore_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('drawer-music')));
+    await tester.pumpAndSettle();
+    expect(find.text('Âm nhạc'), findsWidgets);
+
     // Chỉ kéo feed Home; app còn có nhiều Scrollable ngang và tab ẩn.
     final homeFeed = find.descendant(
       of: find.byType(HomeScreen),

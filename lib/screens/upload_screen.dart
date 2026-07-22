@@ -151,6 +151,10 @@ class _UploadScreenState extends State<UploadScreen> {
                   child: Text('Trò chơi'),
                 ),
                 DropdownMenuItem(
+                  value: VideoTopic.sports,
+                  child: Text('Thể thao'),
+                ),
+                DropdownMenuItem(
                   value: VideoTopic.news,
                   child: Text('Tin tức'),
                 ),

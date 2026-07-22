@@ -11,6 +11,9 @@ final homeVideoRepositoryProvider = Provider<HomeVideoRepository>((ref) {
 
 final homeFeedPageProvider = StateProvider<int>((ref) => 1);
 
+/// Bộ lọc Home dùng chung cho chip và các mục Khám phá trong Drawer.
+final homeSelectedTopicProvider = StateProvider<VideoTopic?>((ref) => null);
+
 final homeFeedProvider = FutureProvider<List<Video>>((ref) {
   final repository = ref.watch(homeVideoRepositoryProvider);
   final page = ref.watch(homeFeedPageProvider);

@@ -1192,6 +1192,7 @@ class _VideoDetailScreenState extends ConsumerState<VideoDetailScreen>
     VideoTopic.flutter => 'Flutter',
     VideoTopic.music => 'ÂmNhạc',
     VideoTopic.gaming => 'Gaming',
+    VideoTopic.sports => 'ThểThao',
     VideoTopic.live => 'TrựcTiếp',
     VideoTopic.mix => 'Mix',
     VideoTopic.news => 'TinTức',

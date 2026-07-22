@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 import 'package:youtube_clone/data/video.dart';
+import 'package:youtube_clone/providers/home_feed_provider.dart';
 import 'package:youtube_clone/providers/notifications_provider.dart';
 import 'package:youtube_clone/providers/theme_provider.dart';
 import 'package:youtube_clone/screens/create_screen.dart';
@@ -69,6 +70,78 @@ class _RootScreenState extends ConsumerState<RootScreen> {
         builder: (_) => NotificationsScreen(onOpenVideo: _openVideoDetail),
       ),
     );
+  }
+
+  void _handleDrawerAction(AppDrawerAction action) {
+    switch (action) {
+      case AppDrawerAction.music:
+      case AppDrawerAction.youtubeMusic:
+        _openHomeTopic(VideoTopic.music);
+      case AppDrawerAction.gaming:
+        _openHomeTopic(VideoTopic.gaming);
+      case AppDrawerAction.news:
+        _openHomeTopic(VideoTopic.news);
+      case AppDrawerAction.sports:
+        _openHomeTopic(VideoTopic.sports);
+      case AppDrawerAction.kids:
+        _openHomeTopic(VideoTopic.learning);
+      case AppDrawerAction.memberships:
+        _onDestinationSelected(3);
+        _showMessage('Quản lý các kênh bạn theo dõi trong mục Subs.');
+      case AppDrawerAction.studio:
+        _onDestinationSelected(4);
+        _showMessage('Bạn có thể quản lý video đã tạo trong mục You.');
+      case AppDrawerAction.premium:
+        unawaited(_showPremiumInfo());
+    }
+  }
+
+  void _openHomeTopic(VideoTopic topic) {
+    ref.read(homeSelectedTopicProvider.notifier).state = topic;
+    _onDestinationSelected(0);
+  }
+
+  Future<void> _showPremiumInfo() async {
+    final startTrial = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.workspace_premium_outlined, size: 36),
+        title: const Text('YouTube Premium'),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Trải nghiệm xem video không quảng cáo trong bản demo.'),
+            SizedBox(height: 12),
+            Text('• Phát video trong nền'),
+            Text('• Nội dung tải xuống'),
+            Text('• Truy cập YouTube Music'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Để sau'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Dùng thử'),
+          ),
+        ],
+      ),
+    );
+    if (startTrial == true && mounted) {
+      _showMessage('Đã kích hoạt trải nghiệm Premium trong bản demo.');
+    }
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+      );
   }
 
   Future<void> _openVideoDetail(
@@ -259,7 +332,7 @@ class _RootScreenState extends ConsumerState<RootScreen> {
     // → Cách đơn giản: mọi screen bấm video → push VideoDetailScreen +
     // RootScreen theo dõi route bằng cách lắng nghe didPop.
     return Scaffold(
-      drawer: const AppDrawer(),
+      drawer: AppDrawer(onSelected: _handleDrawerAction),
       appBar: _hasAppBar ? _buildAppBar() : null,
       body: Stack(
         children: [

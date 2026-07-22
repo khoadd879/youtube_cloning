@@ -18,6 +18,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ('Flutter', VideoTopic.flutter),
     ('Âm nhạc', VideoTopic.music),
     ('Trò chơi', VideoTopic.gaming),
+    ('Thể thao', VideoTopic.sports),
     ('Trực tiếp', VideoTopic.live),
     ('Kết hợp', VideoTopic.mix),
     ('Tin tức', VideoTopic.news),
@@ -25,10 +26,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ('Podcasts', VideoTopic.podcast),
   ];
 
-  VideoTopic? _selectedTopic;
-
-  List<Video> _visibleVideos(List<Video> feed) {
-    final topic = _selectedTopic;
+  List<Video> _visibleVideos(List<Video> feed, VideoTopic? topic) {
     if (topic == null) return feed;
     return feed.where((video) => video.topics.contains(topic)).toList();
   }
@@ -39,8 +37,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await ref.read(homeFeedProvider.future);
   }
 
-  String get _selectedLabel =>
-      _filters.firstWhere((filter) => filter.$2 == _selectedTopic).$1;
+  String _selectedLabel(VideoTopic? topic) =>
+      _filters.firstWhere((filter) => filter.$2 == topic).$1;
 
   @override
   Widget build(BuildContext context) {
@@ -48,11 +46,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       createdContentProvider.select((state) => state.videos),
     );
     final remoteFeed = ref.watch(homeFeedProvider);
+    final selectedTopic = ref.watch(homeSelectedTopicProvider);
     return Column(
       children: [
-        _buildChipBar(),
+        _buildChipBar(selectedTopic),
         const Divider(height: 1),
-        Expanded(child: _buildFeedBody(remoteFeed, createdVideos)),
+        Expanded(
+          child: _buildFeedBody(remoteFeed, createdVideos, selectedTopic),
+        ),
       ],
     );
   }
@@ -60,14 +61,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildFeedBody(
     AsyncValue<List<Video>> remoteFeed,
     List<Video> createdVideos,
+    VideoTopic? selectedTopic,
   ) {
     final remoteVideos = remoteFeed.asData?.value;
     if (remoteVideos != null || createdVideos.isNotEmpty) {
-      final videos = _visibleVideos([...createdVideos, ...?remoteVideos]);
+      final videos = _visibleVideos([
+        ...createdVideos,
+        ...?remoteVideos,
+      ], selectedTopic);
       return AnimatedSwitcher(
         duration: const Duration(milliseconds: 220),
         child: RefreshIndicator(
-          key: ValueKey((_selectedTopic, ref.watch(homeFeedPageProvider))),
+          key: ValueKey((selectedTopic, ref.watch(homeFeedPageProvider))),
           color: const Color(0xFFFF0033),
           onRefresh: _refreshFeed,
           child: ListView.builder(
@@ -77,7 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             itemBuilder: (context, index) {
               if (index == 0) {
                 return _FeedHeader(
-                  label: _selectedLabel,
+                  label: _selectedLabel(selectedTopic),
                   videoCount: videos.length,
                 );
               }
@@ -115,7 +120,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildChipBar() {
+  Widget _buildChipBar(VideoTopic? selectedTopic) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
       height: 54,
@@ -141,12 +146,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           }
 
           final filter = _filters[index - 1];
-          final isSelected = filter.$2 == _selectedTopic;
+          final isSelected = filter.$2 == selectedTopic;
           return ChoiceChip(
             label: Text(filter.$1),
             selected: isSelected,
             showCheckmark: false,
-            onSelected: (_) => setState(() => _selectedTopic = filter.$2),
+            onSelected: (_) =>
+                ref.read(homeSelectedTopicProvider.notifier).state = filter.$2,
             selectedColor: isDark ? Colors.white : Colors.black,
             backgroundColor: isDark
                 ? const Color(0xFF272727)

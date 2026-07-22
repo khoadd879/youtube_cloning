@@ -169,6 +169,12 @@ class HomeVideoRepository {
     if (text.contains('music') || text.contains('song')) {
       return const {VideoTopic.music};
     }
+    if (text.contains('sport') ||
+        text.contains('football') ||
+        text.contains('soccer') ||
+        text.contains('basketball')) {
+      return const {VideoTopic.sports};
+    }
     if (text.contains('game')) return const {VideoTopic.gaming};
     if (text.contains('news')) return const {VideoTopic.news};
     if (text.contains('tutorial') ||

@@ -174,7 +174,7 @@ final List<Video> kSampleVideos = [
     views: 12400,
     publishedAt: _ago(hours: 2),
     duration: Duration.zero,
-    topics: const {VideoTopic.live, VideoTopic.gaming},
+    topics: const {VideoTopic.live, VideoTopic.gaming, VideoTopic.sports},
     isLive: true,
     videoUrl:
         'https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4',

@@ -4,7 +4,17 @@ enum VideoKind { video, shorts, podcast, music }
 ///
 /// Tách chủ đề khỏi [VideoKind] vì một podcast vẫn có thể nói về Flutter,
 /// và một video âm nhạc cũng có thể đang phát trực tiếp.
-enum VideoTopic { flutter, music, gaming, live, mix, news, learning, podcast }
+enum VideoTopic {
+  flutter,
+  music,
+  gaming,
+  sports,
+  live,
+  mix,
+  news,
+  learning,
+  podcast,
+}
 
 class Video {
   final String id;

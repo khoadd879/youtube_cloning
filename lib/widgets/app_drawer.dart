@@ -1,7 +1,21 @@
 import 'package:flutter/material.dart';
 
+enum AppDrawerAction {
+  music,
+  gaming,
+  news,
+  sports,
+  memberships,
+  premium,
+  studio,
+  youtubeMusic,
+  kids,
+}
+
 class AppDrawer extends StatelessWidget {
-  const AppDrawer({super.key});
+  const AppDrawer({super.key, required this.onSelected});
+
+  final ValueChanged<AppDrawerAction> onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -37,15 +51,36 @@ class AppDrawer extends StatelessWidget {
                   ),
 
                   // Menu items — dùng trực tiếp trong ListView (không bọc Padding)
-                  _buildItem(context, Icons.music_note_outlined, 'Âm nhạc'),
-                  _buildItem(context, Icons.gamepad_outlined, 'Trò chơi'),
-                  _buildItem(context, Icons.newspaper_outlined, 'Tin tức'),
+                  _buildItem(
+                    context,
+                    Icons.music_note_outlined,
+                    'Âm nhạc',
+                    AppDrawerAction.music,
+                  ),
+                  _buildItem(
+                    context,
+                    Icons.gamepad_outlined,
+                    'Trò chơi',
+                    AppDrawerAction.gaming,
+                  ),
+                  _buildItem(
+                    context,
+                    Icons.newspaper_outlined,
+                    'Tin tức',
+                    AppDrawerAction.news,
+                  ),
                   _buildItem(
                     context,
                     Icons.sports_esports_outlined,
                     'Thể thao',
+                    AppDrawerAction.sports,
                   ),
-                  _buildItem(context, Icons.star_border_outlined, 'Hội viên'),
+                  _buildItem(
+                    context,
+                    Icons.star_border_outlined,
+                    'Hội viên',
+                    AppDrawerAction.memberships,
+                  ),
 
                   const Divider(height: 1),
 
@@ -53,21 +88,25 @@ class AppDrawer extends StatelessWidget {
                     context,
                     'assets/images/youtube_logo.png',
                     'YouTube Premium',
+                    AppDrawerAction.premium,
                   ),
                   _buildImageItem(
                     context,
                     'assets/images/youtube_logo.png',
                     'YouTube Studio',
+                    AppDrawerAction.studio,
                   ),
                   _buildImageItem(
                     context,
                     'assets/images/youtube_logo.png',
                     'YouTube Music',
+                    AppDrawerAction.youtubeMusic,
                   ),
                   _buildImageItem(
                     context,
                     'assets/images/youtube_logo.png',
                     'YouTube Kids',
+                    AppDrawerAction.kids,
                   ),
                 ],
               ),
@@ -88,19 +127,29 @@ class AppDrawer extends StatelessWidget {
   }
 
   // Hàm phụ: tạo 1 menu item (icon)
-  Widget _buildItem(BuildContext context, IconData icon, String label) {
+  Widget _buildItem(
+    BuildContext context,
+    IconData icon,
+    String label,
+    AppDrawerAction action,
+  ) {
     return ListTile(
+      key: ValueKey('drawer-${action.name}'),
       leading: Icon(icon),
       title: Text(label),
-      onTap: () {
-        Navigator.pop(context);
-      },
+      onTap: () => _select(context, action),
     );
   }
 
   // Hàm phụ: tạo menu item có ảnh
-  Widget _buildImageItem(BuildContext context, String imagePath, String label) {
+  Widget _buildImageItem(
+    BuildContext context,
+    String imagePath,
+    String label,
+    AppDrawerAction action,
+  ) {
     return ListTile(
+      key: ValueKey('drawer-${action.name}'),
       leading: Image.asset(
         imagePath,
         width: 24,
@@ -111,9 +160,12 @@ class AppDrawer extends StatelessWidget {
         },
       ),
       title: Text(label),
-      onTap: () {
-        Navigator.pop(context);
-      },
+      onTap: () => _select(context, action),
     );
+  }
+
+  void _select(BuildContext context, AppDrawerAction action) {
+    Navigator.pop(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) => onSelected(action));
   }
 }
