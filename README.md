@@ -17,6 +17,43 @@ flutter analyze
 flutter test
 ```
 
+Sau khi sửa table Drift, sinh lại code:
+
+```bash
+dart run build_runner build
+```
+
+## Kiến trúc
+
+Dự án dùng **feature-first**; feature `feed` là mẫu Clean Architecture đầy đủ
+để các feature còn lại được chuyển dần khi nghiệp vụ lớn hơn:
+
+```text
+lib/
+├── app/                         # MaterialApp, cấu hình cấp ứng dụng
+├── core/                        # DB, network, error, utility dùng chung
+└── features/
+    └── <feature>/
+        ├── data/                # API/DB data source, repository implementation
+        ├── domain/              # Entity, repository contract, use case
+        └── presentation/        # Riverpod provider, screen, widget
+```
+
+Luồng Home hoàn chỉnh:
+
+```text
+Screen → Riverpod → Use case → Repository contract
+                            → Repository implementation
+                            → API data source + Drift cache
+```
+
+API thành công sẽ cập nhật SQLite cache. Khi mất mạng, repository trả lại feed
+đã cache. SharedPreferences vẫn phù hợp với state nhỏ như theme hoặc một danh
+sách ID; dữ liệu cần query, migration và cache có cấu trúc dùng Drift.
+
+Xem hướng dẫn chi tiết tại
+[`docs/CLEAN_ARCHITECTURE_RIVERPOD_API_DB.md`](docs/CLEAN_ARCHITECTURE_RIVERPOD_API_DB.md).
+
 ## Nguồn video động
 
 Home tải metadata và file MP4 động từ Internet Archive, không đọc
@@ -69,8 +106,11 @@ không bóc tách stream URL. Đồng thời cần tuân thủ
 
 ## Các file nên đọc khi học
 
-- `lib/data/video.dart`: model và enum.
-- `lib/data/sample_videos.dart`: nguồn dữ liệu local.
-- `lib/screens/home_screen.dart`: state, filter, refresh và render danh sách.
-- `lib/widgets/video_card.dart`: widget tái sử dụng và Riverpod favorite state.
-- `lib/screens/root_screen.dart`: navigation và mini-player.
+- `lib/features/videos/domain/entities/video.dart`: entity và enum.
+- `lib/core/network/api_client.dart`: quản lý HTTP, timeout và lỗi API.
+- `lib/core/database/app_database.dart`: schema SQLite bằng Drift.
+- `lib/features/feed/data/repositories/video_repository_impl.dart`: phối hợp
+  API và DB cache.
+- `lib/features/feed/presentation/providers/feed_providers.dart`: dependency
+  injection và async state bằng Riverpod.
+- `lib/features/feed/presentation/pages/home_screen.dart`: render state.
